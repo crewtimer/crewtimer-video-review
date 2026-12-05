@@ -234,6 +234,7 @@
   },
   "build": {
     "productName": "CrewTimer Video Review",
+    "afterPack": ".erb/scripts/unique-macho-uuid.js",
     "appId": "net.entazza.CrewTimerVideoReview",
     "asar": true,
     "asarUnpack": "**\\*.{node,dll,dylib}",
