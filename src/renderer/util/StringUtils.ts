@@ -33,6 +33,19 @@ export function extractTime(fileName: string) {
 }
 
 /**
+ * Extracts the YYYYMMDD date just before the time in a recorder file name,
+ * as in CT_20261105_162436.mp4. Returns '' when the name has no date, so
+ * files without one sort before dated files.
+ */
+export function extractDate(fileName: string) {
+  const name = baseName(fileName || '').replace(COLLISION_SUFFIX, '$1$2');
+  const match = name.match(
+    /(?:^|\D)(\d{8})[_-]?\d{2}([:-]?)\d{2}\2\d{2}$|(?:^|\D)(\d{8})_\d{2}_\d{2}_\d{2}$/,
+  );
+  return match ? match[1] || match[3] : '';
+}
+
+/**
  * The recorder adds _2, _3, ... to a file name when a file with that name
  * already exists, which happens when it splits more than once in the same
  * second. Returns that number, or 1 for a name without one, so files with the

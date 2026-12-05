@@ -1,6 +1,7 @@
 import {
   eventLabel,
   extractCollisionIndex,
+  extractDate,
   extractTime,
   parseTypedTime,
   sanitizeFirebaseKey,
@@ -103,6 +104,35 @@ describe('extractTime', () => {
   it('returns midnight without a time', () => {
     expect(extractTime('')).toBe('00:00:00');
     expect(extractTime('race.mp4')).toBe('00:00:00');
+  });
+});
+
+describe('extractDate', () => {
+  it('reads the date before the time in a recorder file name', () => {
+    expect(extractDate('/v/VH_20261127_042904.mp4')).toBe('20261127');
+    expect(extractDate('C:\\v\\CT_20261105_162436_2.mp4')).toBe('20261105');
+    expect(extractDate('CT_20261105_16_24_36.mp4')).toBe('20261105');
+    expect(extractDate('CT_20261105-16-24-36.mp4')).toBe('20261105');
+  });
+
+  it('returns empty without a date', () => {
+    expect(extractDate('')).toBe('');
+    expect(extractDate('clip-16-24-36.mov')).toBe('');
+    expect(extractDate('race.mp4')).toBe('');
+  });
+
+  it('orders files across midnight by date before time', () => {
+    const key = (f: string) => `${extractDate(f)} ${extractTime(f)}`;
+    const files = [
+      'VH_20261127_042904.mp4',
+      'VH_20261126_042938.mp4',
+      'VH_20261125_235938.mp4',
+    ];
+    expect([...files].sort((a, b) => key(a).localeCompare(key(b)))).toEqual([
+      'VH_20261125_235938.mp4',
+      'VH_20261126_042938.mp4',
+      'VH_20261127_042904.mp4',
+    ]);
   });
 });
 

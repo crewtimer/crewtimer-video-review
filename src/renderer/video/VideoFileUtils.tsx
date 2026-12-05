@@ -6,7 +6,11 @@ import { showErrorDialog } from 'renderer/util/ErrorDialog';
 import { useInitializing } from 'renderer/util/UseSettings';
 import { replaceFileSuffix } from 'renderer/util/Util';
 import deepequal from 'fast-deep-equal/es6/react';
-import { extractCollisionIndex, extractTime } from '../util/StringUtils';
+import {
+  extractCollisionIndex,
+  extractDate,
+  extractTime,
+} from '../util/StringUtils';
 import {
   Dir,
   getImage,
@@ -223,11 +227,12 @@ export const refreshDirList = async (videoDir: string) => {
       // Skip hidden files: macOS ._ metadata and partial files still being written
       .filter((file) => !file.includes('tmp') && !file.startsWith('.'));
 
-    // Sort files by the embedded time in the filename, then by the recorder's
-    // _2, _3 suffix for files that started in the same second
+    // Sort files by the embedded date and time in the filename, then by the
+    // recorder's _2, _3 suffix for files that started in the same second.
+    // The date keeps a folder that spans midnight in recording order.
     const fileInfo = files.map((file) => ({
       name: file,
-      time: extractTime(file),
+      time: `${extractDate(file)} ${extractTime(file)}`,
       index: extractCollisionIndex(file),
     }));
     fileInfo.sort(
